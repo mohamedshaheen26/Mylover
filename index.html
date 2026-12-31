@@ -32,17 +32,12 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 .small{font-size:12px;color:#aeb9dc}
 .planet{font-size:70px;display:block;margin:12px auto;filter:drop-shadow(0 0 22px #f4d89b77)}
-.album{position:relative;margin:18px auto;max-width:520px;padding:12px;border:1px solid #ffffff30;border-radius:22px;background:#ffffff0b;box-shadow:0 18px 60px #0003}
-.album-frame{position:relative;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#27375f,#101a38);min-height:260px;display:grid;place-items:center;width:100%}
-.album-frame img{display:block;width:100%;max-width:100%;height:auto;max-height:none;min-height:0;object-fit:contain;object-position:center;border-radius:15px}
-.album-empty{padding:45px 20px;color:#d9def2;line-height:2}
-.album-caption{padding:12px 6px 3px;color:#f4d89b;font-size:13px}
-.album-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
-.album-controls button{padding:10px 17px}
-.album-count{font-size:12px;color:#c6cde6;min-width:54px}
-.album-dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
-.album-dot{width:8px;height:8px;padding:0;border:0;background:#ffffff45;box-shadow:none}
-.album-dot.active{background:#f4d89b;transform:scale(1.25)}
+.memory-float-layer{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;display:none}
+.memory-float-layer.active{display:block}
+.memory-float{position:absolute;width:clamp(64px,12vw,118px);height:clamp(82px,15vw,148px);object-fit:cover;border:3px solid #fff9;border-radius:11px;box-shadow:0 8px 28px #0009,0 0 14px #f4d89b35;opacity:0;animation:memoryAppear .8s ease forwards,memoryDrift var(--duration) ease-in-out var(--delay) infinite alternate;will-change:transform}
+@keyframes memoryAppear{to{opacity:.9}}
+@keyframes memoryDrift{from{transform:translate(0,0) rotate(var(--rotate-a))}to{transform:translate(var(--move-x),var(--move-y)) rotate(var(--rotate-b))}}
+@media(max-width:420px){.memory-float{width:clamp(56px,15vw,82px);height:clamp(72px,19vw,108px);border-width:2px}}
 .stars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
 .star{padding:12px 4px;min-height:72px;background:#ffffff0b;color:#fff;border:1px solid #ffffff26;border-radius:16px;box-shadow:none}
 .star span{display:block;font-size:24px;color:var(--gold)}
@@ -72,6 +67,7 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 </head>
 <body>
 <div class="moon" aria-hidden="true"></div>
+<div class="memory-float-layer" id="memoryFloatLayer" aria-hidden="true"></div>
 <div id="app">
  <div class="top"><span id="counter">البداية</span><div class="track"><div class="fill" id="fill"></div></div><span>🌙</span></div>
 
@@ -91,25 +87,13 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
   <div class="actions"><button onclick="go(2)">نكمل حكايتنا</button></div>
  </section>
 
- <section class="stage" data-title="ذكرياتنا">
-  <div class="eyebrow">ذكرياتنا</div>
-  <h2>صورة وراها حكاية 📷</h2>
-  <p>صورة واحدة… بس وراها حكايات كتير بحب أفتكرها معاكي ❤️</p>
-  <!-- ضيف صورتكم بجانب ملف HTML باسم memory-1.jpg، أو غيّر اسم الملف في خاصية src. -->
-  <div class="album">
-   <div class="album-frame"><img id="memoryImage" src="memory-1.jpg" alt="صورتنا وذكرى حلوة" onerror="this.style.display='none';document.getElementById('albumEmpty').style.display='block'"><div class="album-empty" id="albumEmpty" style="display:none">📸<br>صورتنا مستنيانا هنا ❤️</div></div>
-   <div class="album-caption">ذكرى واحدة… ومكانها كبير عندي ✨</div>
-  </div>
-  <div class="actions"><button onclick="go(3)">كمّلي الرحلة</button></div>
- </section>
-
  <section class="stage" data-title="نجوم الرسائل">
   <div class="eyebrow">سماء مليانة كلام</div>
   <h2>اختاري نجمة ⭐</h2>
   <p>كل نجمة مخبّية رسالة صغيرة… افتحيهم واحدة واحدة.</p>
   <div class="stars" id="stars"></div>
   <div class="message" id="starMessage">اختاري أول نجمة عشان تكتشفي رسالتها ✨</div>
-  <div class="actions"><button id="starsNext" disabled onclick="go(4)">اكتشفنا النجوم.. نكمل</button></div>
+  <div class="actions"><button id="starsNext" disabled onclick="go(3)">اكتشفنا النجوم.. نكمل</button></div>
  </section>
 
  <section class="stage" data-title="الخطاب">
@@ -123,7 +107,7 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
    <br><br>كل سنة وإنتِ أقرب لأحلامك، وكل سنة وإنتِ بخير… ويا رب تكون دي سنة نضيف فيها ذكريات كتير حلوة لحكايتنا.
    <br><br><b>بحبك ❤️</b>
   </div>
-  <div class="actions"><button id="letterNext" disabled onclick="go(5)">نكمل للآخر…</button></div>
+  <div class="actions"><button id="letterNext" disabled onclick="go(4)">نكمل للآخر…</button></div>
  </section>
 
  <section class="stage" data-title="الأمنية الأخيرة">
@@ -143,7 +127,34 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 <script>
 const stages=[...document.querySelectorAll('.stage')];let current=0;
 function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
+let memoriesStarted=false;
+function startFloatingMemories(){
+ if(memoriesStarted)return;
+ memoriesStarted=true;
+ const layer=document.getElementById('memoryFloatLayer');
+ layer.classList.add('active');
+ // ضع الصور بجانب ملف HTML بأسماء memory-1.jpg إلى memory-20.jpg.
+ for(let i=1;i<=20;i++){
+  const img=document.createElement('img');
+  img.className='memory-float';
+  img.src=`memory-${i}.jpg`;
+  img.alt='ذكرى جميلة';
+  img.loading='eager';
+  img.style.left=(3+Math.random()*82)+'vw';
+  img.style.top=(8+Math.random()*72)+'vh';
+  img.style.setProperty('--move-x',(-55+Math.random()*110)+'px');
+  img.style.setProperty('--move-y',(-65+Math.random()*130)+'px');
+  img.style.setProperty('--rotate-a',(-13+Math.random()*26)+'deg');
+  img.style.setProperty('--rotate-b',(-13+Math.random()*26)+'deg');
+  img.style.setProperty('--duration',(9+Math.random()*13)+'s');
+  img.style.setProperty('--delay',(Math.random()*-12)+'s');
+  img.style.animationDelay=(i*.42)+'s,'+(Math.random()*-10)+'s';
+  img.onerror=()=>img.remove();
+  layer.appendChild(img);
+ }
+}
 function startJourney(){
+ startFloatingMemories();
  const audio=document.getElementById('audio');
  if(audio){
   audio.volume=0.22;
