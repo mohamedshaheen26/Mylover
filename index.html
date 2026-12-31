@@ -32,11 +32,11 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 .small{font-size:12px;color:#aeb9dc}
 .planet{font-size:70px;display:block;margin:12px auto;filter:drop-shadow(0 0 22px #f4d89b77)}
-.memory-float-layer{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;display:none}
+.memory-float-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
 .memory-float-layer.active{display:block}
-.memory-float{position:absolute;width:clamp(64px,12vw,118px);height:clamp(82px,15vw,148px);object-fit:cover;border:3px solid #fff9;border-radius:11px;box-shadow:0 8px 28px #0009,0 0 14px #f4d89b35;opacity:0;animation:memoryAppear .8s ease forwards,memoryDrift var(--duration) ease-in-out var(--delay) infinite alternate;will-change:transform}
-@keyframes memoryAppear{to{opacity:.9}}
-@keyframes memoryDrift{from{transform:translate(0,0) rotate(var(--rotate-a))}to{transform:translate(var(--move-x),var(--move-y)) rotate(var(--rotate-b))}}
+.memory-float{position:absolute;width:clamp(64px,12vw,118px);height:clamp(82px,15vw,148px);object-fit:cover;border:3px solid #fff9;border-radius:11px;box-shadow:0 8px 28px #0009,0 0 14px #f4d89b35;opacity:0;will-change:left,top,transform}
+.memory-float.visible{animation:memoryAppear .65s ease forwards}
+@keyframes memoryAppear{to{opacity:.88}}
 @media(max-width:420px){.memory-float{width:clamp(56px,15vw,82px);height:clamp(72px,19vw,108px);border-width:2px}}
 .stars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
 .star{padding:12px 4px;min-height:72px;background:#ffffff0b;color:#fff;border:1px solid #ffffff26;border-radius:16px;box-shadow:none}
@@ -128,31 +128,54 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 const stages=[...document.querySelectorAll('.stage')];let current=0;
 function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
 let memoriesStarted=false;
+let memoryAnimationFrame=0;
 function startFloatingMemories(){
  if(memoriesStarted)return;
  memoriesStarted=true;
  const layer=document.getElementById('memoryFloatLayer');
  layer.classList.add('active');
- // ضع الصور بجانب ملف HTML بأسماء memory-1.jpg إلى memory-20.jpg.
+ const moving=[];
+ // ضع صورك بجانب ملف HTML بأسماء memory-1.jpg إلى memory-20.jpg.
  for(let i=1;i<=20;i++){
   const img=document.createElement('img');
   img.className='memory-float';
   img.src=`memory-${i}.jpg`;
   img.alt='ذكرى جميلة';
   img.loading='eager';
-  img.style.left=(3+Math.random()*82)+'vw';
-  img.style.top=(8+Math.random()*72)+'vh';
-  img.style.setProperty('--move-x',(-55+Math.random()*110)+'px');
-  img.style.setProperty('--move-y',(-65+Math.random()*130)+'px');
-  img.style.setProperty('--rotate-a',(-13+Math.random()*26)+'deg');
-  img.style.setProperty('--rotate-b',(-13+Math.random()*26)+'deg');
-  img.style.setProperty('--duration',(9+Math.random()*13)+'s');
-  img.style.setProperty('--delay',(Math.random()*-12)+'s');
-  img.style.animationDelay=(i*.42)+'s,'+(Math.random()*-10)+'s';
   img.onerror=()=>img.remove();
+  img.onload=()=>{
+   const maxX=Math.max(0,window.innerWidth-img.offsetWidth);
+   const maxY=Math.max(0,window.innerHeight-img.offsetHeight);
+   const item={img,x:Math.random()*maxX,y:Math.random()*maxY,
+    vx:(Math.random()<.5?-1:1)*(1.7+Math.random()*1.5),
+    vy:(Math.random()<.5?-1:1)*(1.7+Math.random()*1.5),
+    angle:-12+Math.random()*24,spin:(Math.random()<.5?-1:1)*(.08+Math.random()*.12)};
+   img.style.left=item.x+'px';img.style.top=item.y+'px';
+   img.style.transform=`rotate(${item.angle}deg)`;
+   moving.push(item);
+   setTimeout(()=>img.classList.add('visible'),i*280);
+  };
   layer.appendChild(img);
  }
+ let last=0;
+ function bounceFrame(now){
+  const step=Math.min(2,(now-last)/16.67||1);last=now;
+  const maxX=window.innerWidth,maxY=window.innerHeight;
+  for(const item of moving){
+   const w=item.img.offsetWidth,h=item.img.offsetHeight;
+   item.x+=item.vx*step;item.y+=item.vy*step;item.angle+=item.spin*step;
+   if(item.x<=0){item.x=0;item.vx=Math.abs(item.vx)}
+   else if(item.x+w>=maxX){item.x=Math.max(0,maxX-w);item.vx=-Math.abs(item.vx)}
+   if(item.y<=0){item.y=0;item.vy=Math.abs(item.vy)}
+   else if(item.y+h>=maxY){item.y=Math.max(0,maxY-h);item.vy=-Math.abs(item.vy)}
+   item.img.style.left=item.x+'px';item.img.style.top=item.y+'px';
+   item.img.style.transform=`rotate(${item.angle}deg)`;
+  }
+  memoryAnimationFrame=requestAnimationFrame(bounceFrame);
+ }
+ memoryAnimationFrame=requestAnimationFrame(bounceFrame);
 }
+
 function startJourney(){
  startFloatingMemories();
  const audio=document.getElementById('audio');
