@@ -34,10 +34,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .planet{font-size:70px;display:block;margin:12px auto;filter:drop-shadow(0 0 22px #f4d89b77)}
 .memory-float-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
 .memory-float-layer.active{display:block}
-.memory-float{position:absolute;width:clamp(64px,12vw,118px);height:clamp(82px,15vw,148px);object-fit:cover;border:3px solid #fff9;border-radius:11px;box-shadow:0 8px 28px #0009,0 0 14px #f4d89b35;opacity:0;will-change:left,top,transform}
-.memory-float.visible{animation:memoryAppear .65s ease forwards}
-@keyframes memoryAppear{to{opacity:.88}}
-@media(max-width:420px){.memory-float{width:clamp(56px,15vw,82px);height:clamp(72px,19vw,108px);border-width:2px}}
+.memory-float{position:absolute;object-fit:cover;border:3px solid #fff9;border-radius:11px;box-shadow:0 8px 28px #0009,0 0 14px #f4d89b35;opacity:0;will-change:top,left,transform,opacity;transition:opacity 1.1s ease;backface-visibility:hidden}
 .stars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
 .star{padding:12px 4px;min-height:72px;background:#ffffff0b;color:#fff;border:1px solid #ffffff26;border-radius:16px;box-shadow:none}
 .star span{display:block;font-size:24px;color:var(--gold)}
@@ -62,7 +59,6 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 .vinyl.playing{animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #audio{display:none}
-@media(max-width:420px){.moon{width:48px;height:48px}.moon:after{width:48px;height:48px;left:14px}.stars{gap:7px}.star{font-size:12px}}
 </style>
 </head>
 <body>
@@ -127,53 +123,79 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 <script>
 const stages=[...document.querySelectorAll('.stage')];let current=0;
 function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
+
+/* الصور بتنزل من فوق بهدوء، وترجع تظهر من فوق لما تخرج من تحت */
 let memoriesStarted=false;
-let memoryAnimationFrame=0;
 function startFloatingMemories(){
  if(memoriesStarted)return;
  memoriesStarted=true;
  const layer=document.getElementById('memoryFloatLayer');
  layer.classList.add('active');
- const moving=[];
- // ضع صورك بجانب ملف HTML بأسماء memory-1.jpg إلى memory-20.jpg.
- for(let i=1;i<=20;i++){
-  const img=document.createElement('img');
-  img.className='memory-float';
-  img.src=`memory-${i}.jpg`;
-  img.alt='ذكرى جميلة';
-  img.loading='eager';
-  img.onerror=()=>img.remove();
-  img.onload=()=>{
-   const maxX=Math.max(0,window.innerWidth-img.offsetWidth);
-   const maxY=Math.max(0,window.innerHeight-img.offsetHeight);
-   const item={img,x:Math.random()*maxX,y:Math.random()*maxY,
-    vx:(Math.random()<.5?-1:1)*(1.7+Math.random()*1.5),
-    vy:(Math.random()<.5?-1:1)*(1.7+Math.random()*1.5),
-    angle:-12+Math.random()*24,spin:(Math.random()<.5?-1:1)*(.08+Math.random()*.12)};
-   img.style.left=item.x+'px';img.style.top=item.y+'px';
-   img.style.transform=`rotate(${item.angle}deg)`;
-   moving.push(item);
-   setTimeout(()=>img.classList.add('visible'),i*280);
-  };
-  layer.appendChild(img);
+ const items=[];
+ const COUNT=18;
+ const MIN_W=58,MAX_W=132;
+ function randomize(it){
+   const w=MIN_W+Math.random()*(MAX_W-MIN_W);
+   const h=w*(1.25+Math.random()*0.25);
+   it.w=w;it.h=h;
+   it.baseX=Math.random()*Math.max(0,window.innerWidth-w);
+   it.y=-h-Math.random()*200;
+   it.speed=42+Math.random()*34;               /* 42 - 76 px في الثانية */
+   it.swayAmp=5+Math.random()*12;
+   it.swaySpeed=0.12+Math.random()*0.16;
+   it.tilt=(Math.random()*2-1)*9;              /* ميل بسيط يمين وشمال */
+   it.spin=(Math.random()*2-1)*1.6;
+   it.phase=Math.random()*Math.PI*2;
+   it.el.style.width=w+'px';
+   it.el.style.height=h+'px';
+   it.el.style.left=it.baseX+'px';
+   it.el.style.top=it.y+'px';
+   it.el.style.transform='rotate('+it.tilt+'deg)';
  }
- let last=0;
- function bounceFrame(now){
-  const step=Math.min(2,(now-last)/16.67||1);last=now;
-  const maxX=window.innerWidth,maxY=window.innerHeight;
-  for(const item of moving){
-   const w=item.img.offsetWidth,h=item.img.offsetHeight;
-   item.x+=item.vx*step;item.y+=item.vy*step;item.angle+=item.spin*step;
-   if(item.x<=0){item.x=0;item.vx=Math.abs(item.vx)}
-   else if(item.x+w>=maxX){item.x=Math.max(0,maxX-w);item.vx=-Math.abs(item.vx)}
-   if(item.y<=0){item.y=0;item.vy=Math.abs(item.vy)}
-   else if(item.y+h>=maxY){item.y=Math.max(0,maxY-h);item.vy=-Math.abs(item.vy)}
-   item.img.style.left=item.x+'px';item.img.style.top=item.y+'px';
-   item.img.style.transform=`rotate(${item.angle}deg)`;
-  }
-  memoryAnimationFrame=requestAnimationFrame(bounceFrame);
+ for(let i=0;i<COUNT;i++){
+   const img=document.createElement('img');
+   img.className='memory-float';
+   img.src='memory-'+(i+1)+'.jpg';
+   img.alt='ذكرى جميلة';
+   img.loading='eager';
+   img.decoding='async';
+   img.onerror=()=>img.remove();
+   const it={el:img,visible:false,respawnAt:0};
+   img.onload=()=>{
+     randomize(it);
+     it.respawnAt=performance.now()+700+i*520;   /* واحدة ورا التانية */
+     items.push(it);
+   };
+   layer.appendChild(img);
  }
- memoryAnimationFrame=requestAnimationFrame(bounceFrame);
+ let last=0,clock=0;
+ function frame(now){
+   if(!last)last=now;
+   const dt=Math.min(0.05,(now-last)/1000);
+   last=now;clock+=dt;
+   for(const it of items){
+     if(!it.visible){
+       if(now<it.respawnAt)continue;
+       it.visible=true;
+       it.el.style.opacity='0.55';
+     }
+     it.y+=it.speed*dt;
+     it.tilt+=it.spin*dt*0.4;
+     if(it.y>window.innerHeight+60){
+       it.visible=false;
+       it.el.style.opacity='0';
+       it.respawnAt=now+1200+Math.random()*2200;  /* ترجع من فوق بعد شوية */
+       setTimeout(()=>{ if(!it.visible) randomize(it); },1350);
+       continue;
+     }
+     const x=it.baseX+Math.sin(clock*it.swaySpeed*2*Math.PI+it.phase)*it.swayAmp;
+     it.el.style.top=it.y+'px';
+     it.el.style.left=x+'px';
+     it.el.style.transform='rotate('+it.tilt+'deg)';
+   }
+   requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
 }
 
 function startJourney(){
