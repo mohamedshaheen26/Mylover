@@ -53,11 +53,18 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 input[type=file]{max-width:100%;color:#d9def2}
 audio{width:100%;margin-top:12px}
 footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
-.vinyl-player{position:fixed;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);width:68px;height:68px;display:grid;place-items:center;pointer-events:none}
-.vinyl{width:62px;height:62px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle at center,#171522 0 3px,#292638 4px 5px,#11101a 6px 8px);border:1px solid #ffffff55;box-shadow:0 5px 22px #0009,0 0 18px #f4d89b30;}
+.vinyl-player{position:fixed;z-index:5;right:14px;top:50%;transform:translateY(-50%);width:68px;height:68px;display:grid;place-items:center;pointer-events:none}
+.vinyl{
+  width:62px;height:62px;border-radius:50%;position:relative;
+  background:
+    repeating-radial-gradient(circle,transparent 0 3px,#ffffff20 3.5px 4px,transparent 4.5px 7px),
+    conic-gradient(#171522 0deg,#51465c 35deg,#171522 75deg,#403047 120deg,#11101a 180deg,#51465c 225deg,#171522 270deg,#403047 315deg,#171522 360deg);
+  border:1px solid #ffffff66;
+  box-shadow:0 5px 22px #0009,0 0 18px #f4d89b40;
+}
 .vinyl:before{content:"";position:absolute;inset:19px;border-radius:50%;background:radial-gradient(circle,#f4d89b 0 3px,#b77b83 4px 10px,#6d435d 11px 100%);border:1px solid #f4d89b99}
-.vinyl:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#fff2d5;left:calc(50% - 2px);top:calc(50% - 2px)}
-.vinyl.playing{animation:spin 3s linear infinite}
+.vinyl:after{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#f4d89b;box-shadow:0 0 9px #f4d89b;left:50%;top:6px;transform:translateX(-50%)}
+.vinyl.playing{animation:spin 2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #audio{display:none}
 @media(max-width:420px){.moon{width:48px;height:48px}.moon:after{width:48px;height:48px;left:14px}.stars{gap:7px}.star{font-size:12px}}
@@ -136,7 +143,14 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 <script>
 const stages=[...document.querySelectorAll('.stage')];let current=0;
 function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
-function startJourney(){const audio=document.getElementById('audio');if(audio){audio.play().then(()=>document.getElementById('vinyl').classList.add('playing')).catch(()=>{});}go(1);}
+function startJourney(){
+ const audio=document.getElementById('audio');
+ if(audio){
+  audio.play().then(()=>document.getElementById('vinyl').classList.add('playing')).catch(()=>{});
+  audio.addEventListener('ended',()=>document.getElementById('vinyl').classList.remove('playing'),{once:true});
+ }
+ go(1);
+}
 const notes=[
 'أجمل صدفة ممكن تتحول لأجمل حكاية.',
 'ضحكتك من التفاصيل اللي بتفضل في بالي.',
