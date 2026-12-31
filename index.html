@@ -52,14 +52,7 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .letter p{color:#39293b}
 input[type=file]{max-width:100%;color:#d9def2}
 audio{width:100%;margin-top:12px}
-footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
-.vinyl-player{position:fixed;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);width:68px;height:68px;display:grid;place-items:center;pointer-events:none}
-.vinyl{width:62px;height:62px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle at center,#171522 0 3px,#292638 4px 5px,#11101a 6px 8px);border:1px solid #ffffff55;box-shadow:0 5px 22px #0009,0 0 18px #f4d89b30;}
-.vinyl:before{content:"";position:absolute;inset:19px;border-radius:50%;background:radial-gradient(circle,#f4d89b 0 3px,#b77b83 4px 10px,#6d435d 11px 100%);border:1px solid #f4d89b99}
-.vinyl:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#fff2d5;left:calc(50% - 2px);top:calc(50% - 2px)}
-.vinyl.playing{animation:spin 3s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-#audio{display:none}
+footer{margin-top:25px;color:#9ba8cf;font-size:11px}
 @media(max-width:420px){.moon{width:48px;height:48px}.moon:after{width:48px;height:48px;left:14px}.stars{gap:7px}.star{font-size:12px}}
 </style>
 </head>
@@ -72,32 +65,34 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
   <div class="eyebrow">A LITTLE JOURNEY FOR YOU</div>
   <span class="planet">🌙</span>
   <h1>مستعدة لرحلتنا؟</h1>
-  <p>الليلة دي مش زي أي ليلة…<br>حضّرتلك رحلة صغيرة بين النجوم، وفي كل جزء مخبيلك مفاجأة.</p>
+  <p>الليلة دي مش زي أي ليلة…<br>حضّرتلك رحلة صغيرة بين النجوم، وفي كل محطة مخبيلك مفاجأة.</p>
   <div class="actions"><button onclick="startJourney()">ابدئي الرحلة ✨</button></div>
  </section>
 
- <section class="stage" data-title="بداية الحكاية">
-  <div class="eyebrow">بداية الحكاية</div>
+ <section class="stage" data-title="المحطة الأولى">
+  <div class="eyebrow">المحطة الأولى · بداية الحكاية</div>
   <span class="planet">🚀</span>
   <h2>أول ما الرحلة تبدأ…</h2>
   <div class="card"><p>في وسط كل الأيام العادية، فيه أشخاص بييجوا ويخلّوا للتفاصيل معنى تاني… وإنتِ من الناس اللي وجودهم بيخلّي الحكاية أحلى.</p><p style="color:var(--gold)">والنهارده حبيت أبدأ السنة الجديدة بحاجة تفضل معاكي.</p></div>
-  <div class="actions"><button onclick="go(2)">نكمل حكايتنا</button></div>
+  <div class="actions"><button onclick="go(2)">نروح للمحطة اللي بعدها</button></div>
  </section>
 
  <section class="stage" data-title="ذكرياتنا">
-  <div class="eyebrow">ذكرياتنا</div>
-  <h2>صورة وراها حكاية 📷</h2>
-  <p>صورة واحدة… بس وراها حكايات كتير بحب أفتكرها معاكي ❤️</p>
-  <!-- ضيف صورتكم بجانب ملف HTML باسم memory-1.jpg، أو غيّر اسم الملف في خاصية src. -->
+  <div class="eyebrow">المحطة الثانية · ذكرياتنا</div>
+  <h2>ألبوم ذكرياتنا 📷</h2>
+  <p>كل صورة حكاية… وكل حكاية ليها مكانها عندي ❤️</p>
+  <!-- ضيف صورك بجانب ملف HTML وسمّيها memory-1.jpg وmemory-2.jpg وهكذا، أو عدّل أسماء الملفات في مصفوفة memories بالأسفل. -->
   <div class="album">
-   <div class="album-frame"><img id="memoryImage" src="memory-1.jpg" alt="صورتنا وذكرى حلوة" onerror="this.style.display='none';document.getElementById('albumEmpty').style.display='block'"><div class="album-empty" id="albumEmpty" style="display:none">📸<br>صورتنا مستنيانا هنا ❤️</div></div>
-   <div class="album-caption">ذكرى واحدة… ومكانها كبير عندي ✨</div>
+   <div class="album-frame"><img id="memoryImage" src="memory-1.jpg" alt="ذكرى من ألبومنا" onerror="this.style.display='none';document.getElementById('albumEmpty').style.display='block'"><div class="album-empty" id="albumEmpty" style="display:none">📸<br>ألبومنا مستني صور ذكرياتنا الحلوة ❤️</div></div>
+   <div class="album-caption" id="memoryCaption">أول ذكرى لينا ✨</div>
+   <div class="album-controls"><button class="secondary" onclick="changeMemory(-1)" aria-label="الصورة السابقة">السابق ←</button><span class="album-count" id="memoryCount">1 / 5</span><button class="secondary" onclick="changeMemory(1)" aria-label="الصورة التالية">→ التالي</button></div>
+   <div class="album-dots" id="albumDots"></div>
   </div>
   <div class="actions"><button onclick="go(3)">كمّلي الرحلة</button></div>
  </section>
 
  <section class="stage" data-title="نجوم الرسائل">
-  <div class="eyebrow">سماء مليانة كلام</div>
+  <div class="eyebrow">المحطة الثالثة · سماء مليانة كلام</div>
   <h2>اختاري نجمة ⭐</h2>
   <p>كل نجمة مخبّية رسالة صغيرة… افتحيهم واحدة واحدة.</p>
   <div class="stars" id="stars"></div>
@@ -105,8 +100,18 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
   <div class="actions"><button id="starsNext" disabled onclick="go(4)">اكتشفنا النجوم.. نكمل</button></div>
  </section>
 
+ <section class="stage" data-title="لحنتنا">
+  <div class="eyebrow">المحطة الرابعة · لحظة هدوء</div>
+  <span class="planet">🎧</span>
+  <h2>وقفة صغيرة تحت القمر</h2>
+  <p>خدي نفس، واسمعي الأغنية اللي اخترناها، وسيبي اللحظة دي ليكي.</p>
+  <!-- مكان الأغنية: أضف ملفك باسم our-song.mp3 بجانب ملف الموقع لاحقًا -->
+  <div class="card"><audio id="audio"><source src="our-song.mp3" type="audio/mpeg"></audio></div>
+  <div class="actions"><button onclick="go(5)">فيه خطاب مستنيكي 💌</button></div>
+ </section>
+
  <section class="stage" data-title="الخطاب">
-  <div class="eyebrow">رسالة من القلب</div>
+  <div class="eyebrow">المحطة الخامسة · رسالة من القلب</div>
   <h2>الخطاب ده ليكي إنتِ</h2>
   <span class="planet">💌</span>
   <button id="openLetter" onclick="revealLetter()">افتحي الظرف</button>
@@ -116,11 +121,11 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
    <br><br>كل سنة وإنتِ أقرب لأحلامك، وكل سنة وإنتِ بخير… ويا رب تكون دي سنة نضيف فيها ذكريات كتير حلوة لحكايتنا.
    <br><br><b>بحبك ❤️</b>
   </div>
-  <div class="actions"><button id="letterNext" disabled onclick="go(5)">نكمل للآخر…</button></div>
+  <div class="actions"><button id="letterNext" disabled onclick="go(6)">فاضل آخر محطة…</button></div>
  </section>
 
  <section class="stage" data-title="الأمنية الأخيرة">
-  <div class="eyebrow">عند آخر نجمة</div>
+  <div class="eyebrow">المحطة الأخيرة · عند آخر نجمة</div>
   <span class="planet">🎁</span>
   <h2>وصلتي لآخر الرحلة…</h2>
   <p>بس دي مش نهاية الحكاية، دي بداية سنة جديدة ممكن نملأها بذكريات لسه متعاشتش.</p>
@@ -129,14 +134,23 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
   <div class="actions"><button class="secondary" onclick="go(0)">ابدئي الرحلة من الأول ↺</button></div>
  </section>
  <footer>صُنعت بحب… عشانك إنتِ وبس ✨</footer>
- <div class="vinyl-player" aria-label="الأغنية شغالة"><div class="vinyl" id="vinyl"></div></div>
- <!-- ضيف ملف الأغنية باسم our-song.mp3 بجانب ملف الموقع -->
- <audio id="audio" loop preload="auto"><source src="our-song.mp3" type="audio/mpeg"></audio>
 </div>
 <script>
+const memories=[
+ {src:'memory-1.jpg',caption:'أول ذكرى لينا ✨'},
+ {src:'memory-2.jpg',caption:'تفصيلة صغيرة بس غالية ❤️'},
+ {src:'memory-3.jpg',caption:'ضحكة مش بتتنسي 🥹'},
+ {src:'memory-4.jpg',caption:'يوم من أيامنا الحلوة 🌙'},
+ {src:'memory-5.jpg',caption:'وذكريات كتير لسه جاية 💫'}
+];
+let memoryIndex=0;
+function showMemory(){const item=memories[memoryIndex],img=document.getElementById('memoryImage'),empty=document.getElementById('albumEmpty');img.style.display='block';empty.style.display='none';img.src=item.src;img.onerror=()=>{img.style.display='none';empty.style.display='block';};document.getElementById('memoryCaption').textContent=item.caption;document.getElementById('memoryCount').textContent=(memoryIndex+1)+' / '+memories.length;document.querySelectorAll('.album-dot').forEach((dot,i)=>dot.classList.toggle('active',i===memoryIndex));}
+function changeMemory(step){memoryIndex=(memoryIndex+step+memories.length)%memories.length;showMemory();}
+memories.forEach((item,i)=>{const dot=document.createElement('button');dot.className='album-dot'+(i===0?' active':'');dot.setAttribute('aria-label','عرض الصورة '+(i+1));dot.onclick=()=>{memoryIndex=i;showMemory();};document.getElementById('albumDots').appendChild(dot);});
+showMemory();
 const stages=[...document.querySelectorAll('.stage')];let current=0;
+function startJourney(){const audio=document.getElementById('audio');if(audio){audio.currentTime=0;audio.play().catch(()=>{});}go(1);}
 function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
-function startJourney(){const audio=document.getElementById('audio');if(audio){audio.play().then(()=>document.getElementById('vinyl').classList.add('playing')).catch(()=>{});}go(1);}
 const notes=[
 'أجمل صدفة ممكن تتحول لأجمل حكاية.',
 'ضحكتك من التفاصيل اللي بتفضل في بالي.',
