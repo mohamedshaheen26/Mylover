@@ -133,10 +133,10 @@ function startFloatingMemories(){
  layer.classList.add('active');
  const items=[];
  const COUNT=18;
- const MIN_W=58,MAX_W=132;
+ const MIN_W=60,MAX_W=60;   /* كلهم نفس الحجم */
  function randomize(it){
-   const w=MIN_W+Math.random()*(MAX_W-MIN_W);
-   const h=w*(1.25+Math.random()*0.25);
+   const w=MIN_W;
+   const h=76;                                  /* نفس المقاس لكل الصور */
    it.w=w;it.h=h;
    it.baseX=Math.random()*Math.max(0,window.innerWidth-w);
    it.y=-h-Math.random()*200;
