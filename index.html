@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070b20">
+<title>رحلتنا تحت النجوم ❤️</title>
+<style>
+:root{--gold:#f4d89b;--pink:#f5a9c5;--ink:#070b20;--muted:#c6cde6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 8%,#263b70 0,#111c3d 38%,#070b20 78%);color:#fff8ef;font-family:Tahoma,Arial,sans-serif;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(2px 2px at 80% 15%,#f4d89b,transparent),radial-gradient(1px 1px at 55% 65%,#fff,transparent),radial-gradient(1px 1px at 30% 80%,#fff,transparent),radial-gradient(2px 2px at 90% 75%,#fff,transparent);background-size:230px 190px;opacity:.65;animation:stars 5s ease-in-out infinite alternate}
+@keyframes stars{to{opacity:.25}}
+.moon{position:fixed;top:7%;left:9%;width:65px;height:65px;border-radius:50%;background:#fff0c8;box-shadow:0 0 45px 12px #f4d89b55;z-index:0}
+.moon:after{content:"";position:absolute;top:-7px;left:19px;width:65px;height:65px;border-radius:50%;background:#17264b}
+#app{position:relative;z-index:1;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:22px 17px 42px}
+.top{width:min(100%,650px);display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;color:#d9def2;font-size:12px}
+.track{height:4px;background:#ffffff20;border-radius:9px;flex:1;margin:0 12px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#f0b9c9,#f4d89b);transition:width .5s}
+.stage{display:none;width:min(100%,650px);text-align:center;animation:enter .55s ease both}
+.stage.active{display:block;margin-top:auto;margin-bottom:auto;padding-bottom:18px}
+@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;letter-spacing:1px;color:var(--gold);margin-bottom:13px}
+h1{font-size:clamp(34px,8vw,59px);line-height:1.4;margin:8px 0 14px;text-shadow:0 0 28px #f5a9c544}
+h2{font-size:clamp(25px,6vw,36px);color:var(--gold);margin:8px 0 15px}
+p{line-height:2;color:#e1e5f4;font-size:15px}
+.card{margin:18px auto;padding:23px 19px;border:1px solid #ffffff24;background:#ffffff0b;backdrop-filter:blur(10px);border-radius:24px;box-shadow:0 18px 60px #0003}
+button{font-family:inherit;font-size:15px;cursor:pointer;border:1px solid #f4d89b88;border-radius:999px;padding:13px 25px;background:linear-gradient(135deg,#ffedc1,#e9bb7d);color:#211a30;box-shadow:0 8px 30px #e9bd7830;transition:.2s}
+button:hover{transform:translateY(-2px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.secondary{background:#ffffff0c;color:#fff;border-color:#ffffff38;box-shadow:none}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.small{font-size:12px;color:#aeb9dc}
+.planet{font-size:70px;display:block;margin:12px auto;filter:drop-shadow(0 0 22px #f4d89b77)}
+.album{position:relative;margin:18px auto;max-width:520px;padding:12px;border:1px solid #ffffff30;border-radius:22px;background:#ffffff0b;box-shadow:0 18px 60px #0003}
+.album-frame{position:relative;overflow:hidden;border-radius:15px;background:linear-gradient(145deg,#27375f,#101a38);min-height:260px;display:grid;place-items:center}
+.album-frame img{display:block;width:100%;height:min(52vh,420px);min-height:260px;object-fit:cover;border-radius:15px}
+.album-empty{padding:45px 20px;color:#d9def2;line-height:2}
+.album-caption{padding:12px 6px 3px;color:#f4d89b;font-size:13px}
+.album-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.album-controls button{padding:10px 17px}
+.album-count{font-size:12px;color:#c6cde6;min-width:54px}
+.album-dots{display:flex;justify-content:center;gap:7px;margin-top:12px}
+.album-dot{width:8px;height:8px;padding:0;border:0;background:#ffffff45;box-shadow:none}
+.album-dot.active{background:#f4d89b;transform:scale(1.25)}
+.stars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}
+.star{padding:12px 4px;min-height:72px;background:#ffffff0b;color:#fff;border:1px solid #ffffff26;border-radius:16px;box-shadow:none}
+.star span{display:block;font-size:24px;color:var(--gold)}
+.star.used{background:#f4d89b22;border-color:#f4d89b99}
+.message{min-height:76px;padding:17px;border-radius:16px;background:#050a1b99;border:1px solid #f4d89b55;line-height:2;color:#fff0d6}
+.letter{background:#f7e9cc;color:#39293b;border-radius:18px;padding:22px;text-align:right;line-height:2.1}
+.letter p{color:#39293b}
+input[type=file]{max-width:100%;color:#d9def2}
+audio{width:100%;margin-top:12px}
+footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
+.vinyl-player{position:fixed;z-index:5;bottom:14px;left:50%;transform:translateX(-50%);width:68px;height:68px;display:grid;place-items:center;pointer-events:none}
+.vinyl{width:62px;height:62px;border-radius:50%;position:relative;background:repeating-radial-gradient(circle at center,#171522 0 3px,#292638 4px 5px,#11101a 6px 8px);border:1px solid #ffffff55;box-shadow:0 5px 22px #0009,0 0 18px #f4d89b30;}
+.vinyl:before{content:"";position:absolute;inset:19px;border-radius:50%;background:radial-gradient(circle,#f4d89b 0 3px,#b77b83 4px 10px,#6d435d 11px 100%);border:1px solid #f4d89b99}
+.vinyl:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#fff2d5;left:calc(50% - 2px);top:calc(50% - 2px)}
+.vinyl.playing{animation:spin 3s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#audio{display:none}
+@media(max-width:420px){.moon{width:48px;height:48px}.moon:after{width:48px;height:48px;left:14px}.stars{gap:7px}.star{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="moon" aria-hidden="true"></div>
+<div id="app">
+ <div class="top"><span id="counter">البداية</span><div class="track"><div class="fill" id="fill"></div></div><span>🌙</span></div>
+
+ <section class="stage active" data-title="البداية">
+  <div class="eyebrow">A LITTLE JOURNEY FOR YOU</div>
+  <span class="planet">🌙</span>
+  <h1>مستعدة لرحلتنا؟</h1>
+  <p>الليلة دي مش زي أي ليلة…<br>حضّرتلك رحلة صغيرة بين النجوم، وفي كل جزء مخبيلك مفاجأة.</p>
+  <div class="actions"><button onclick="startJourney()">ابدئي الرحلة ✨</button></div>
+ </section>
+
+ <section class="stage" data-title="بداية الحكاية">
+  <div class="eyebrow">بداية الحكاية</div>
+  <span class="planet">🚀</span>
+  <h2>أول ما الرحلة تبدأ…</h2>
+  <div class="card"><p>في وسط كل الأيام العادية، فيه أشخاص بييجوا ويخلّوا للتفاصيل معنى تاني… وإنتِ من الناس اللي وجودهم بيخلّي الحكاية أحلى.</p><p style="color:var(--gold)">والنهارده حبيت أبدأ السنة الجديدة بحاجة تفضل معاكي.</p></div>
+  <div class="actions"><button onclick="go(2)">نكمل حكايتنا</button></div>
+ </section>
+
+ <section class="stage" data-title="ذكرياتنا">
+  <div class="eyebrow">ذكرياتنا</div>
+  <h2>صورة وراها حكاية 📷</h2>
+  <p>صورة واحدة… بس وراها حكايات كتير بحب أفتكرها معاكي ❤️</p>
+  <!-- ضيف صورتكم بجانب ملف HTML باسم memory-1.jpg، أو غيّر اسم الملف في خاصية src. -->
+  <div class="album">
+   <div class="album-frame"><img id="memoryImage" src="memory-1.jpg" alt="صورتنا وذكرى حلوة" onerror="this.style.display='none';document.getElementById('albumEmpty').style.display='block'"><div class="album-empty" id="albumEmpty" style="display:none">📸<br>صورتنا مستنيانا هنا ❤️</div></div>
+   <div class="album-caption">ذكرى واحدة… ومكانها كبير عندي ✨</div>
+  </div>
+  <div class="actions"><button onclick="go(3)">كمّلي الرحلة</button></div>
+ </section>
+
+ <section class="stage" data-title="نجوم الرسائل">
+  <div class="eyebrow">سماء مليانة كلام</div>
+  <h2>اختاري نجمة ⭐</h2>
+  <p>كل نجمة مخبّية رسالة صغيرة… افتحيهم واحدة واحدة.</p>
+  <div class="stars" id="stars"></div>
+  <div class="message" id="starMessage">اختاري أول نجمة عشان تكتشفي رسالتها ✨</div>
+  <div class="actions"><button id="starsNext" disabled onclick="go(4)">اكتشفنا النجوم.. نكمل</button></div>
+ </section>
+
+ <section class="stage" data-title="الخطاب">
+  <div class="eyebrow">رسالة من القلب</div>
+  <h2>الخطاب ده ليكي إنتِ</h2>
+  <span class="planet">💌</span>
+  <button id="openLetter" onclick="revealLetter()">افتحي الظرف</button>
+  <div id="letter" class="letter" style="display:none;margin-top:18px">
+   مع بداية سنة جديدة، حبيت أفكّرك إن وجودك فرق في أيامي بطريقة حلوة. بحب تفاصيلك الصغيرة، ضحكتك، وطريقتك اللي بتخلي للحاجات العادية طعم مختلف.
+   <br><br>مش هقدر أوعدك إن كل يوم هيكون مثالي، بس أقدر أوعدك إني هفضل أحاول أخلي أيامنا أحلى، وأسمعك، وأشاركك الضحكة والتفاصيل.
+   <br><br>كل سنة وإنتِ أقرب لأحلامك، وكل سنة وإنتِ بخير… ويا رب تكون دي سنة نضيف فيها ذكريات كتير حلوة لحكايتنا.
+   <br><br><b>بحبك ❤️</b>
+  </div>
+  <div class="actions"><button id="letterNext" disabled onclick="go(5)">نكمل للآخر…</button></div>
+ </section>
+
+ <section class="stage" data-title="الأمنية الأخيرة">
+  <div class="eyebrow">عند آخر نجمة</div>
+  <span class="planet">🎁</span>
+  <h2>وصلتي لآخر الرحلة…</h2>
+  <p>بس دي مش نهاية الحكاية، دي بداية سنة جديدة ممكن نملأها بذكريات لسه متعاشتش.</p>
+  <button onclick="finalReveal()">افتحي آخر مفاجأة</button>
+  <div id="finalMessage" class="message" style="display:none;margin-top:18px">أمنيتي للسنة الجديدة إننا نفضل نختار بعض، ونضحك كتير، ونلاقي في كل يوم سبب جديد نقول عشانه: الحمد لله إننا مع بعض. ❤️<br><br>كل سنة وإنتِ حبيبتي… وكل سنة وإنتِ أجمل حكاياتي.</div>
+  <div class="actions"><button class="secondary" onclick="go(0)">ابدئي الرحلة من الأول ↺</button></div>
+ </section>
+ <footer>صُنعت بحب… عشانك إنتِ وبس ✨</footer>
+ <div class="vinyl-player" aria-label="الأغنية شغالة"><div class="vinyl" id="vinyl"></div></div>
+ <!-- ضيف ملف الأغنية باسم our-song.mp3 بجانب ملف الموقع -->
+ <audio id="audio" loop preload="auto"><source src="our-song.mp3" type="audio/mpeg"></audio>
+</div>
+<script>
+const stages=[...document.querySelectorAll('.stage')];let current=0;
+function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
+function startJourney(){const audio=document.getElementById('audio');if(audio){audio.play().then(()=>document.getElementById('vinyl').classList.add('playing')).catch(()=>{});}go(1);}
+const notes=[
+'أجمل صدفة ممكن تتحول لأجمل حكاية.',
+'ضحكتك من التفاصيل اللي بتفضل في بالي.',
+'بحب إنك إنتِ… من غير أي محاولة تكوني حد تاني.',
+'نفسي السنة دي تجمعنا في ذكريات نحكيها ونضحك.',
+'وجودك بيخلّي اليوم العادي له معنى مختلف.',
+'في تفاصيل صغيرة منك، بس مكانها كبير عندي.',
+'أتمنى قلبك يفضل مطمّن ومبسوط.',
+'كل مرة بنتكلم فيها، بيبقى عندي سبب أبتسم.',
+'نفسي أكون دايمًا شخص ترتاحي وإنتِ بتحكيله.',
+'أحلى حاجة في الجاي إن لسه فيه حاجات كتير نعيشها.',
+'لو السنة ليها عنوان، أتمنى يكون: إحنا سوا وبخير.',
+'وأخيرًا… إنتِ من أحلى الحاجات اللي حصلتلي ❤️'
+];
+let opened=0;
+notes.forEach((note,i)=>{const b=document.createElement('button');b.className='star';b.innerHTML='<span>✦</span>'+(i+1);b.onclick=()=>{if(!b.classList.contains('used')){b.classList.add('used');opened++;}document.getElementById('starMessage').textContent=note;if(opened===12)document.getElementById('starsNext').disabled=false;};document.getElementById('stars').appendChild(b);});
+function revealLetter(){document.getElementById('letter').style.display='block';document.getElementById('openLetter').style.display='none';document.getElementById('letterNext').disabled=false;}
+function finalReveal(){document.getElementById('finalMessage').style.display='block';}
+</script>
+</body>
+</html>
