@@ -32,6 +32,9 @@ button:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
 .small{font-size:12px;color:#aeb9dc}
 .planet{font-size:70px;display:block;margin:12px auto;filter:drop-shadow(0 0 22px #f4d89b77)}
+.days{text-align:center;font-size:12px;color:#f4d89bcc;margin:-2px 0 16px;letter-spacing:.2px}
+.typing:after{content:"▌";margin-inline-start:2px;color:#f4d89b;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 .memory-float-layer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;display:none}
 .memory-float-layer.active{display:block}
 .memory-float{position:absolute;object-fit:cover;border:3px solid #fff9;border-radius:11px;box-shadow:0 8px 28px #0009,0 0 14px #f4d89b35;opacity:0;will-change:top,left,transform,opacity;transition:opacity 1.1s ease;backface-visibility:hidden}
@@ -66,6 +69,7 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 <div class="memory-float-layer" id="memoryFloatLayer" aria-hidden="true"></div>
 <div id="app">
  <div class="top"><span id="counter">البداية</span><div class="track"><div class="fill" id="fill"></div></div><span>🌙</span></div>
+ <div class="days" id="days"></div>
 
  <section class="stage active" data-title="البداية">
   <div class="eyebrow">A LITTLE JOURNEY FOR YOU</div>
@@ -138,7 +142,7 @@ function startFloatingMemories(){
    it.w=W;it.h=H;
    it.baseX=Math.random()*Math.max(0,window.innerWidth-W);
    it.y=-H-20;
-   it.speed=46+Math.random()*26;                 /* 46 - 72 px في الثانية */
+   it.speed=24+Math.random()*16;                 /* 24 - 40 px في الثانية، أهدى */
    it.swayAmp=4+Math.random()*9;
    it.swaySpeed=0.12+Math.random()*0.16;
    it.tilt=(Math.random()*2-1)*8;
@@ -229,7 +233,39 @@ const notes=[
 let opened=0;
 notes.forEach((note,i)=>{const b=document.createElement('button');b.className='star';b.innerHTML='<span>✦</span>'+(i+1);b.onclick=()=>{if(!b.classList.contains('used')){b.classList.add('used');opened++;}document.getElementById('starMessage').textContent=note;if(opened===12)document.getElementById('starsNext').disabled=false;};document.getElementById('stars').appendChild(b);});
 function revealLetter(){document.getElementById('letter').style.display='block';document.getElementById('openLetter').style.display='none';document.getElementById('letterNext').disabled=false;}
-function finalReveal(){document.getElementById('finalMessage').style.display='block';}
+let finalTyped=false;
+function finalReveal(){
+ const el=document.getElementById('finalMessage');
+ el.style.display='block';
+ if(finalTyped)return;
+ finalTyped=true;
+ const plain=el.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');
+ el.innerHTML='';
+ el.classList.add('typing');
+ const chars=(typeof Intl!=='undefined'&&Intl.Segmenter)
+   ?Array.from(new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(plain),x=>x.segment)
+   :Array.from(plain);
+ let i=0;
+ (function step(){
+   if(i>=chars.length){el.classList.remove('typing');return;}
+   i++;
+   el.innerHTML=chars.slice(0,i).join('').replace(/\n/g,'<br>');
+   setTimeout(step,40);
+ })();
+}
+
+/* عدّاد الأيام من 14/8/2026 */
+(function(){
+ const d0=new Date(2026,7,14);
+ const t=new Date();
+ const a=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate());
+ const b=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+ const days=Math.round((b-a)/86400000);
+ const box=document.getElementById('days');
+ if(!box)return;
+ const n=days.toLocaleString('ar-EG',{useGrouping:false});
+ box.textContent = days>0 ? ('بقالنا '+n+' يوم مع بعض ✨') : 'النهارده بداية الحكاية ✨';
+})();
 </script>
 </body>
 </html>
