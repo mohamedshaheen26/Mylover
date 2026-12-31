@@ -131,23 +131,21 @@ function startFloatingMemories(){
  memoriesStarted=true;
  const layer=document.getElementById('memoryFloatLayer');
  layer.classList.add('active');
- const items=[];
+ const items=[],waiting=[];
  const COUNT=18;
- const MIN_W=60,MAX_W=60;   /* كلهم نفس الحجم */
+ const W=42,H=54;                                /* مقاس صغير وموحّد لكل الصور */
  function randomize(it){
-   const w=MIN_W;
-   const h=76;                                  /* نفس المقاس لكل الصور */
-   it.w=w;it.h=h;
-   it.baseX=Math.random()*Math.max(0,window.innerWidth-w);
-   it.y=-h-Math.random()*200;
-   it.speed=42+Math.random()*34;               /* 42 - 76 px في الثانية */
-   it.swayAmp=5+Math.random()*12;
+   it.w=W;it.h=H;
+   it.baseX=Math.random()*Math.max(0,window.innerWidth-W);
+   it.y=-H-20;
+   it.speed=46+Math.random()*26;                 /* 46 - 72 px في الثانية */
+   it.swayAmp=4+Math.random()*9;
    it.swaySpeed=0.12+Math.random()*0.16;
-   it.tilt=(Math.random()*2-1)*9;              /* ميل بسيط يمين وشمال */
-   it.spin=(Math.random()*2-1)*1.6;
+   it.tilt=(Math.random()*2-1)*8;
+   it.spin=(Math.random()*2-1)*1.4;
    it.phase=Math.random()*Math.PI*2;
-   it.el.style.width=w+'px';
-   it.el.style.height=h+'px';
+   it.el.style.width=W+'px';
+   it.el.style.height=H+'px';
    it.el.style.left=it.baseX+'px';
    it.el.style.top=it.y+'px';
    it.el.style.transform='rotate('+it.tilt+'deg)';
@@ -160,32 +158,38 @@ function startFloatingMemories(){
    img.loading='eager';
    img.decoding='async';
    img.onerror=()=>img.remove();
-   const it={el:img,visible:false,respawnAt:0};
+   const it={el:img,state:'wait'};
    img.onload=()=>{
      randomize(it);
-     it.respawnAt=performance.now()+700+i*520;   /* واحدة ورا التانية */
+     it.state='wait';
      items.push(it);
+     waiting.push(it);
    };
    layer.appendChild(img);
  }
- let last=0,clock=0;
+ let last=0,clock=0,nextRelease=800;
+ function releasePair(now){
+   for(let k=0;k<2&&waiting.length;k++){
+     const it=waiting.shift();
+     randomize(it);
+     it.state='fall';
+     it.el.style.opacity='0.55';
+   }
+   nextRelease=now+(waiting.length?2600+Math.random()*1000:5000);
+ }
  function frame(now){
    if(!last)last=now;
    const dt=Math.min(0.05,(now-last)/1000);
    last=now;clock+=dt;
+   if(now>=nextRelease&&waiting.length)releasePair(now);
    for(const it of items){
-     if(!it.visible){
-       if(now<it.respawnAt)continue;
-       it.visible=true;
-       it.el.style.opacity='0.55';
-     }
+     if(it.state!=='fall')continue;
      it.y+=it.speed*dt;
      it.tilt+=it.spin*dt*0.4;
      if(it.y>window.innerHeight+60){
-       it.visible=false;
+       it.state='wait';
        it.el.style.opacity='0';
-       it.respawnAt=now+1200+Math.random()*2200;  /* ترجع من فوق بعد شوية */
-       setTimeout(()=>{ if(!it.visible) randomize(it); },1350);
+       waiting.push(it);
        continue;
      }
      const x=it.baseX+Math.sin(clock*it.swaySpeed*2*Math.PI+it.phase)*it.swayAmp;
