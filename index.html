@@ -126,7 +126,7 @@ footer{margin-top:25px;color:#9ba8cf;font-size:11px;padding-bottom:92px}
 </div>
 <script>
 const stages=[...document.querySelectorAll('.stage')];let current=0;
-function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});}
+function go(n){stages[current].classList.remove('active');current=n;stages[current].classList.add('active');document.getElementById('counter').textContent=stages[current].dataset.title;document.getElementById('fill').style.width=(n/(stages.length-1)*100)+'%';window.scrollTo({top:0,behavior:'smooth'});typeStage(stages[current]);}
 
 /* الصور بتنزل من فوق بهدوء، وترجع تظهر من فوق لما تخرج من تحت */
 let memoriesStarted=false;
@@ -231,27 +231,62 @@ const notes=[
 'وأخيرًا… إنتِ من أحلى الحاجات اللي حصلتلي ❤️'
 ];
 let opened=0;
-notes.forEach((note,i)=>{const b=document.createElement('button');b.className='star';b.innerHTML='<span>✦</span>'+(i+1);b.onclick=()=>{if(!b.classList.contains('used')){b.classList.add('used');opened++;}document.getElementById('starMessage').textContent=note;if(opened===12)document.getElementById('starsNext').disabled=false;};document.getElementById('stars').appendChild(b);});
+notes.forEach((note,i)=>{const b=document.createElement('button');b.className='star';b.innerHTML='<span>✦</span>'+(i+1);b.onclick=()=>{if(!b.classList.contains('used')){b.classList.add('used');opened++;}typeText(document.getElementById('starMessage'),note);if(opened===12)document.getElementById('starsNext').disabled=false;};document.getElementById('stars').appendChild(b);});
 function revealLetter(){document.getElementById('letter').style.display='block';document.getElementById('openLetter').style.display='none';document.getElementById('letterNext').disabled=false;}
-let finalTyped=false;
-function finalReveal(){
- const el=document.getElementById('finalMessage');
- el.style.display='block';
- if(finalTyped)return;
- finalTyped=true;
- const plain=el.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');
+/* الكتابة حرف حرف لكل الجمل في الصفحة */
+const TYPE_SEL='h1,h2,p,.eyebrow,.letter,.message';
+function graphemes(str){
+ return (typeof Intl!=='undefined'&&Intl.Segmenter)
+  ?Array.from(new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(str),x=>x.segment)
+  :Array.from(str);
+}
+function plainOf(html){return html.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'');}
+function prepType(el){
+ if(el.dataset.raw!==undefined)return;
+ el.dataset.raw=plainOf(el.innerHTML);
+ el.dataset.html=el.innerHTML;
+ el.innerHTML='';
+}
+function typeText(el,text,done){
  el.innerHTML='';
  el.classList.add('typing');
- const chars=(typeof Intl!=='undefined'&&Intl.Segmenter)
-   ?Array.from(new Intl.Segmenter('ar',{granularity:'grapheme'}).segment(plain),x=>x.segment)
-   :Array.from(plain);
+ const chars=graphemes(text);
+ const sp=Math.min(34,Math.max(12,6000/Math.max(1,chars.length)));
  let i=0;
  (function step(){
-   if(i>=chars.length){el.classList.remove('typing');return;}
+   if(i>=chars.length){el.classList.remove('typing');if(done)done();return;}
    i++;
    el.innerHTML=chars.slice(0,i).join('').replace(/\n/g,'<br>');
-   setTimeout(step,40);
+   setTimeout(step,sp);
  })();
+}
+function typeEl(el,done){
+ prepType(el);
+ typeText(el,el.dataset.raw,function(){
+   if(el.dataset.html)el.innerHTML=el.dataset.html;
+   if(done)done();
+ });
+}
+function typeStage(stage){
+ if(!stage)return;
+ const els=[...stage.querySelectorAll(TYPE_SEL)]
+   .filter(e=>!e.closest('#letter')&&!e.closest('#finalMessage'));
+ els.forEach(prepType);
+ let i=0;
+ (function next(){if(i>=els.length)return;typeEl(els[i++],next);})();
+}
+function revealLetter(){
+ const box=document.getElementById('letter');
+ box.style.display='block';
+ document.getElementById('openLetter').style.display='none';
+ document.getElementById('letterNext').disabled=false;
+ typeEl(box);
+}
+function finalReveal(){
+ const el=document.getElementById('finalMessage');
+ if(el.style.display==='block')return;
+ el.style.display='block';
+ typeEl(el);
 }
 
 /* عدّاد الأيام من 14/8/2026 */
@@ -266,6 +301,7 @@ function finalReveal(){
  const n=days.toLocaleString('ar-EG',{useGrouping:false});
  box.textContent = days>0 ? ('بقالنا '+n+' يوم مع بعض ✨') : 'النهارده بداية الحكاية ✨';
 })();
+typeStage(stages[0]);
 </script>
 </body>
 </html>
